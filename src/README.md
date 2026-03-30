@@ -1,24 +1,27 @@
 # Mergington High School Activities API
 
-A super simple FastAPI application that allows students to view and sign up for extracurricular activities.
+A FastAPI application that allows students to view and sign up for extracurricular activities.
 
 ## Features
 
 - View all available extracurricular activities
 - Sign up for activities
+- Unregister from activities
+- Persistent SQLite storage for activities and registrations
+- Migration-based schema initialization
 
 ## Getting Started
 
 1. Install the dependencies:
 
    ```
-   pip install fastapi uvicorn
+   pip install -r ../requirements.txt
    ```
 
 2. Run the application:
 
    ```
-   python app.py
+   uvicorn app:app --reload
    ```
 
 3. Open your browser and go to:
@@ -31,20 +34,26 @@ A super simple FastAPI application that allows students to view and sign up for 
 | ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
 | GET    | `/activities`                                                     | Get all activities with their details and current participant count |
 | POST   | `/activities/{activity_name}/signup?email=student@mergington.edu` | Sign up for an activity                                             |
+| DELETE | `/activities/{activity_name}/unregister?email=student@mergington.edu` | Unregister from an activity                                      |
 
-## Data Model
+## Database
 
-The application uses a simple data model with meaningful identifiers:
+The app uses a SQLite database stored at `src/data/school.db` by default.
 
-1. **Activities** - Uses activity name as identifier:
+- Override path with `DATABASE_PATH` environment variable.
+- Seed data is loaded from `src/data/activities_seed.json` only when the activities table is empty.
+- Migrations are tracked with SQLite `PRAGMA user_version`.
 
-   - Description
-   - Schedule
-   - Maximum number of participants allowed
-   - List of student emails who are signed up
+Current migration levels:
 
-2. **Students** - Uses email as identifier:
-   - Name
-   - Grade level
+1. Version 1: `activities` and `registrations`
+2. Version 2: `attendance` and `staff_role_assignments` (for upcoming features)
 
-All data is stored in memory, which means data will be reset when the server restarts.
+## Tests
+
+Run persistence tests:
+
+```bash
+cd src
+python -m unittest tests/test_persistence.py
+```
